@@ -207,3 +207,29 @@ body.calm #calmx{display:block}body.calm:hover #calmx,body.calm #calmx:focus-vis
 #room.rl .words,#room.rl .vig{display:none!important}
 #gl2{touch-action:none;cursor:pointer}
 #room.rl #hint{z-index:3}
+
+/* ---- v3.5 photoreal Room (photo.js): a Blender render with the live parts laid on top ---- */
+#room.ph>canvas,#room.ph>.wall,#room.ph>.glow,#room.ph>.frame,#room.ph>.desk,#room.ph>.lamp,#room.ph>.stand,#room.ph>.tt,#room.ph .words,#room.ph .vig:not(.ph-vig){display:none!important}
+.ph{position:absolute;inset:0;overflow:hidden;background:#0c0807;touch-action:none;cursor:pointer;user-select:none}
+.ph-stage{position:absolute;left:0;top:0;width:1800px;height:900px;transform-origin:0 0}
+.ph-stage>*{position:absolute;left:0;top:0}
+.ph-plate,.ph-hl{width:1800px;height:900px;display:block}
+.ph-hl{mix-blend-mode:screen;pointer-events:none}
+.ph-sleeve,.ph-print,.ph-disc{transform-origin:0 0;overflow:hidden}
+.ph-sleeve img,.ph-print img,.ph-disc img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-sleeve{filter:brightness(.92) contrast(1.04) saturate(1.05)}
+.ph-sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff30,#0000 40%,#0000 70%,#0006)}
+.ph-print{filter:grayscale(.55) brightness(.5) contrast(1.1)}
+.ph-disc{border-radius:50%;filter:brightness(.82) contrast(1.08)}
+.ph-disc img{border-radius:50%}
+.ph-arm{pointer-events:none;will-change:opacity}
+.ph-glow{width:520px;height:520px;margin:-260px 0 0 -260px;background:radial-gradient(closest-side,#ffb35cc0,#ff9a3c50 45%,#0000);mix-blend-mode:screen;pointer-events:none}
+.ph-txt{left:70px;top:28px;width:960px;font-family:Georgia,"Times New Roman",serif;color:#4a2412;mix-blend-mode:multiply;pointer-events:none;line-height:1.1}
+.ph-txt p{margin:0 0 .08em;font-size:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.22;filter:blur(1.2px);transition:opacity .6s}
+.ph-txt p:nth-child(2){font-size:92px;opacity:.92;filter:none}
+.ph-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 55%,#0000 55%,#000a 100%)}
+
+.ph-bg{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(28px) brightness(.8);pointer-events:none}
+.ph.por .ph-stage{-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);mask-composite:intersect}
+.ph.por .ph-txt{left:400px;width:1000px}
+.ph.por .ph-txt p{font-size:70px}.ph.por .ph-txt p:nth-child(2){font-size:96px}
