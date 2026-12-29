@@ -11,7 +11,7 @@ ST.liked=ST.liked||[];ST.vol=ST.vol??70;ST.mode=ST.mode||'deck';
 const save=()=>{try{localStorage.setItem('allrecords.v3',JSON.stringify(ST))}catch{}};
 const PK={art:{b:null,x:{},u:{}},disc:{b:null,x:{},u:{}}};
 const fromPack=(k,s)=>{const p=PK[k],x=p.x[s.id];if(!p.b||!x)return null;return p.u[s.id]||(p.u[s.id]=URL.createObjectURL(p.b.slice(x[0],x[0]+x[1],'image/webp')))};
-const art=s=>(s.art&&fromPack('art',s))||'icon.svg';
+const art=s=>(s.art&&fromPack('art',s))||s.img||'icon.svg';
 const disc=s=>(s.disc&&fromPack('disc',s))||art(s);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 
