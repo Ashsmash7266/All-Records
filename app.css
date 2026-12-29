@@ -233,3 +233,5 @@ body.calm #calmx{display:block}body.calm:hover #calmx,body.calm #calmx:focus-vis
 .ph.por .ph-stage{-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);mask-composite:intersect}
 .ph.por .ph-txt{left:400px;width:1000px}
 .ph.por .ph-txt p{font-size:70px}.ph.por .ph-txt p:nth-child(2){font-size:96px}
+
+.ph .ph-stage{-webkit-mask-image:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);mask-composite:intersect}

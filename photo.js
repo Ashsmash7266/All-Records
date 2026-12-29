@@ -60,8 +60,9 @@ const PHOTO=(()=>{
 
   function size(){const S=X;if(!S)return;const b=S.room.getBoundingClientRect();if(!b.width||!b.height)return;
     const asp=b.width/b.height,por=asp<.9;S.root.classList.toggle('por',por);
-    const sc=por?b.width/(W*.62):Math.max(b.width/W,b.height/H);S.sc=sc;const fx=por?.37:.5,fy=asp>2?.3:.5;
-    S.ox=por?b.width/2-W*sc*fx:Math.min(0,Math.max(b.width-W*sc,b.width/2-W*sc*fx));S.oy=por?b.height/2-H*sc*.5:Math.min(0,Math.max(b.height-H*sc,b.height/2-H*sc*fy));
+    const x0=.03,x1=por?.71:.91,y0=0,y1=.9,rw=W*(x1-x0),rh=H*(y1-y0);
+    const sc=Math.min(b.width/rw,b.height/rh);S.sc=sc;
+    S.ox=b.width/2-sc*W*(x0+x1)/2;S.oy=b.height/2-sc*H*(y0+y1)/2;
     S.st.style.transform=`translate(${S.ox}px,${S.oy}px) scale(${sc})`}
 
   function setSong(s){const S=X;if(!S||!s)return;S.cur=s;S.lyI=-1;
