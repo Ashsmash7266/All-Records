@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>All Records</title>
+<meta name="claude:search" content="A private music app built around a spinning record. Browse about 490 songs and 140 sets with real album art, open a Deck view with sleeve and record, a lamp-lit Room view with a turntable, or the song video. Works on any screen size. Also known as a record player or vinyl music library.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0908">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Anton&family=Cinzel+Decorative:wght@700&family=Limelight&family=Tilt+Neon&family=Audiowide&family=Comfortaa:wght@700&family=Cormorant+Garamond:wght@700&family=Fraunces:wght@600&family=Josefin+Sans:wght@600&family=Marcellus&family=Righteous&display=swap">
+<link rel="stylesheet" href="app.css"></head>
+<body data-page="home">
+<div id="app">
+ <nav id="side" aria-label="Library">
+  <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.4"/></svg><span>All Records</span></div>
+  <button data-nav="home">Home</button><button data-nav="search">Search</button><button data-nav="records">Records</button><button data-nav="sets">Sets</button><button data-nav="liked">Liked</button>
+  <h2>Playlists</h2><div id="lists"></div>
+ </nav>
+ <main id="main" tabindex="-1"><div id="view"></div></main>
+</div>
+<section id="stage" hidden aria-label="Now playing">
+ <header><button id="close" aria-label="Close player">&#8964;</button>
+  <div class="modes" role="group" aria-label="View"><button data-mode="deck">Deck</button><button data-mode="needle">Needle</button><button data-mode="cover">Cover</button><button data-mode="room">Room</button><button data-mode="video">Video</button></div>
+  <span class="hr"><button id="mon" aria-label="Monitor mode: hide everything but the room">Monitor</button><button id="qbtn" aria-label="Queue">Queue</button></span></header>
+ <div id="scene">
+  <div class="pane" data-pane="deck"><div class="sleeve"><img id="d-cover" alt=""></div><div class="rec pic" id="d-rec"><img id="d-label" alt=""></div></div>
+  <div class="pane" data-pane="room">
+   <div id="room"><canvas id="gl" aria-label="3D record deck"></canvas><div class="wall"></div><div class="glow"></div>
+    <div class="words"><b id="r-title"></b><i id="r-by"></i><div id="ly"><p></p><p></p><p></p></div></div>
+    <div class="frame"><img id="r-frame" alt=""></div><div class="desk"></div><div class="lamp"></div>
+    <div class="stand"><img id="r-cover" alt=""></div><div class="vig"></div><div id="hint" hidden></div>
+    <div class="tt"><div class="plinth"></div><div class="rec" id="r-rec"><img id="r-label" alt=""></div><div class="arm" id="r-arm"></div></div>
+   </div></div>
+  <div class="pane" data-pane="video"><div id="yt"></div><div id="noyt" hidden><img id="v-cover" alt=""><a id="v-link" target="_blank" rel="noopener">Open on YouTube</a><small id="v-note"></small></div></div>
+ </div>
+ <aside id="queue" hidden><h3>Up next</h3><div id="qlist"></div></aside>
+ <div class="meta"><div><h2 id="s-title"></h2><p id="s-by"></p></div><button id="s-like" aria-label="Like" class="like"></button></div>
+</section>
+<footer id="bar">
+ <button id="b-open" aria-label="Open the player"><img id="b-cover" alt="" src="icon.svg"><span><b id="b-title">Pick a record</b><small id="b-by"></small></span></button>
+ <div class="ctl"><button id="shuf" aria-label="Shuffle">&#8644;</button><button id="prev" aria-label="Previous">&#9198;</button><button id="play" class="big" aria-label="Play or pause">&#9654;</button><button id="next" aria-label="Next">&#9197;</button><button id="rep" aria-label="Repeat">&#8635;</button></div>
+ <div class="prog"><span id="t0">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="t1">0:00</span></div>
+ <div class="vol"><button id="b-like" class="like" aria-label="Like"></button><input id="vol" type="range" min="0" max="100" value="70" aria-label="Volume"></div>
+</footer>
+<nav id="tabs"><button data-nav="home">Home</button><button data-nav="search">Search</button><button data-nav="records">Records</button><button data-nav="sets">Sets</button><button data-nav="liked">Liked</button></nav>
+<button id="calmx" aria-label="Leave monitor mode">Leave monitor mode</button>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+<script src="room.js"></script>
+</body></html>
