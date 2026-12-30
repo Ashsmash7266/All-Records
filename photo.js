@@ -40,7 +40,8 @@ const PHOTO=(()=>{
     S.arms={};S.armEls=[el('img','ph-arm',st),el('img','ph-arm',st)];
     const names=[];for(let i=0;i<8;i++)names.push('s'+i);for(let i=0;i<20;i++)names.push('p'+i);
     const bx=meta.armBox;S.armEls.forEach(e=>{e.style.left=bx.x0*W+'px';e.style.top=bx.y0*H+'px';e.style.width=(bx.x1-bx.x0)*W+'px';e.style.height=(bx.y1-bx.y0)*H+'px';e.draggable=false});
-    await Promise.all(names.map(n=>loadImg('photo/arm_'+n+'.webp').then(i=>{S.arms[n]=i.src})));
+    const ld=n=>loadImg('photo/arm_'+n+'.webp').then(i=>{S.arms[n]=i.src}).catch(()=>{});
+    await ld('s0');names.filter(n=>n!=='s0').forEach(n=>ld(n)); /* the rest load in the background */
     S.armEls[0].src=S.arms.s0;
     /* lamp glow, wall text, vignette */
     S.glow=el('div','ph-glow',st);const L=Q.lamp;S.glow.style.left=L[0]*W+'px';S.glow.style.top=(L[1]*H-25)+'px';
@@ -105,7 +106,7 @@ if(S.vp){S.vp.classList.add('ph-vp')}
     const p=S.txt.children,prev=L[(i+L.length-1)%L.length];p[0].textContent=prev===L[i]?'':prev;p[1].textContent=L[i];p[2].textContent=L[(i+1)%L.length]}
 
   function showArm(S,a,b,mix){ /* a,b frame names; mix 0..1 weight of b */
-    const[e0,e1]=S.armEls;if(e0.dataset.n!==a){e0.src=S.arms[a];e0.dataset.n=a}if(e1.dataset.n!==b){e1.src=S.arms[b];e1.dataset.n=b}
+    if(!S.arms[a])a='s0';if(!S.arms[b])b=a;const[e0,e1]=S.armEls;if(e0.dataset.n!==a){e0.src=S.arms[a];e0.dataset.n=a}if(e1.dataset.n!==b){e1.src=S.arms[b];e1.dataset.n=b}
     e0.style.opacity=mix>.99?0:1;e1.style.opacity=mix}
   function frame(dt){const S=X;if(!S||!S.cur)return;const pl=P.playing;S.t+=dt;wall(S);
     const dur=S.cur.dur||200,f=Math.min(1,Math.max(0,P.pos/dur));
