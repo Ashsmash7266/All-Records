@@ -45,7 +45,7 @@ const PHOTO=(()=>{
     /* lamp glow, wall text, vignette */
     S.glow=el('div','ph-glow',st);const L=Q.lamp;S.glow.style.left=L[0]*W+'px';S.glow.style.top=(L[1]*H-25)+'px';
     S.txt=el('div','ph-txt',st);for(let i=0;i<3;i++)el('p','',S.txt);
-    {const z=px(Q.textzone),w=z[1][0]-z[0][0];S.txt.style.left=z[0][0]+'px';S.txt.style.top=(z[0][1]+70)+'px';S.txt.style.width=w+'px';S.txt.style.fontSize=Math.round(w*.115)+'px'}
+    {const z=px(Q.textzone),w=z[1][0]-z[0][0];S.txt.style.left=z[0][0]+'px';S.txt.style.top=(z[0][1]+70)+'px';S.txt.style.width=w+'px';S.txt.style.fontSize=Math.round(w*.082)+'px'}
     el('div','ph-vig',root);
     /* ---- the amp: two VU meters, a 2 x 12 LED ladder, four knobs and a speed fader, all drawn live over the render ---- */
     S.vu=Q.vu.map(q=>{const e=el('div','ph-vu',st);e.style.width='270px';e.style.height='200px';e.style.transform=H3(px(q),270,200).css;
@@ -58,7 +58,8 @@ const PHOTO=(()=>{
     S.knob=Q.knobs.map((q,i)=>{const e=el('div','ph-knob'+(i===3?' big':''),st);e.style.width=e.style.height='100px';e.style.transform=H3(px(q),100).css;const p=el('b','',e);return{e,p,q:px(q)}});
     S.rates=[.5,.75,1,1.25,1.5];S.ri=2;S.fq=px(Q.fader);S.fh=el('div','ph-fader',st);
     S.vp=document.querySelector('.pane[data-pane=video]');S.stg=document.getElementById('stage');
-    S.vq=px(Q.screen);if(S.vp){S.vp.classList.add('ph-vp')}
+    S.vq=px(Q.screen);{const e=el('div','ph-scr',st);e.style.width='640px';e.style.height='360px';e.style.transform=H3(S.vq,640,360).css;S.scr=el('img','',e)}
+if(S.vp){S.vp.classList.add('ph-vp')}
     applyKnobs(S);setRate(S,2,true);setInterval(()=>{if(S.stg&&S.stg.dataset.mode!=='room'){S.stg.classList.remove('ph-on');if(S.vp)S.vp.style.transform=''}},250);
     /* look-around: the scene eases toward the mouse (a few degrees, never drastic) */
     S.lx=S.ly=0;S.mx=S.my=0;S.reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,7 +98,7 @@ const PHOTO=(()=>{
     const bg=S.root.firstChild;if(bg)bg.style.transform=`translate(${S.lx*18}px,${S.ly*10}px) scale(1.02)`}
 
   function setSong(s){const S=X;if(!S||!s)return;S.cur=s;S.lyI=-1;
-    S.sleeve.i.src=art(s);S.dimg.src=disc(s);
+    S.sleeve.i.src=art(s);S.dimg.src=disc(s);if(S.scr)S.scr.src=art(s);
     const i=all.indexOf(s),prev=all[(i-1+all.length)%all.length];S.print.i.src=art(prev)}
   function lines(s){const st=(setsById[s.set]||{}).t||'';return[s.t,'by '+s.by,st?'from '+st:'',s.bpm?Math.round(s.bpm)+' beats a minute':'',s.rank?'number '+s.rank+' on the list':'',s.t].filter(Boolean)}
   function wall(S){const s=P.cur;if(!s)return;const L=lines(s),i=Math.floor(P.pos/6)%L.length;if(i===S.lyI&&S.lyKey===s.id)return;S.lyI=i;S.lyKey=s.id;
