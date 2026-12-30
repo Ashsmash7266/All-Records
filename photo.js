@@ -45,25 +45,56 @@ const PHOTO=(()=>{
     /* lamp glow, wall text, vignette */
     S.glow=el('div','ph-glow',st);const L=Q.lamp;S.glow.style.left=L[0]*W+'px';S.glow.style.top=(L[1]*H-25)+'px';
     S.txt=el('div','ph-txt',st);for(let i=0;i<3;i++)el('p','',S.txt);
+    {const z=px(Q.textzone),w=z[1][0]-z[0][0];S.txt.style.left=z[0][0]+'px';S.txt.style.top=(z[0][1]+70)+'px';S.txt.style.width=w+'px';S.txt.style.fontSize=Math.round(w*.115)+'px'}
     el('div','ph-vig',root);
+    /* ---- the amp: two VU meters, a 2 x 12 LED ladder, four knobs and a speed fader, all drawn live over the render ---- */
+    S.vu=Q.vu.map(q=>{const e=el('div','ph-vu',st);e.style.width='270px';e.style.height='200px';e.style.transform=H3(px(q),270,200).css;
+      e.innerHTML='<svg viewBox="0 0 270 200" width="270" height="200"><defs><radialGradient id="vg'+Math.random().toString(36).slice(2,5)+'" cx=".5" cy="1.1" r="1"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#f0b95d"/></radialGradient></defs><rect width="270" height="200" fill="#f6d089"/>'+
+      Array.from({length:21},(_,i)=>{const a=(-48+i*4.8)*Math.PI/180,big=i%5===0,r1=150,r2=r1+(big?26:14),cx=135,cy=185;return '<line x1="'+(cx+Math.sin(a)*r1)+'" y1="'+(cy-Math.cos(a)*r1)+'" x2="'+(cx+Math.sin(a)*r2)+'" y2="'+(cy-Math.cos(a)*r2)+'" stroke="'+(i>14?'#c9201c':'#2a1a0c')+'" stroke-width="'+(big?6:3)+'"/>'}).join('')+
+      '<text x="135" y="118" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="40" fill="#2a1a0c">VU</text><g class="nd" style="transform-origin:135px 185px"><line x1="135" y1="185" x2="135" y2="36" stroke="#1a0d08" stroke-width="5" stroke-linecap="round"/></g><rect x="0" y="0" width="270" height="200" fill="none" stroke="#0007" stroke-width="10"/></svg>';
+      return{e,nd:e.querySelector('.nd'),v:0}});
+    {const e=el('div','ph-led',st);e.style.width='250px';e.style.height='200px';e.style.transform=H3(px(Q.led),250,200).css;S.led=e;S.ledc=[];for(let r=0;r<12;r++)for(let c=0;c<2;c++){const d=el('i','',e);d.className='l'+(r>=10?' r':r>=7?' a':'');d.style.gridRow=String(12-r);d.style.gridColumn=String(c+1);S.ledc.push(d)}}
+    S.kv=JSON.parse(localStorage.getItem('ar-room-knobs')||'null')||[.62,.6,.85];S.kv[3]=Math.min(1,Math.max(0,(ST.vol??80)/100));
+    S.knob=Q.knobs.map((q,i)=>{const e=el('div','ph-knob'+(i===3?' big':''),st);e.style.width=e.style.height='100px';e.style.transform=H3(px(q),100).css;const p=el('b','',e);return{e,p,q:px(q)}});
+    S.rates=[.5,.75,1,1.25,1.5];S.ri=2;S.fq=px(Q.fader);S.fh=el('div','ph-fader',st);
+    S.vp=document.querySelector('.pane[data-pane=video]');S.stg=document.getElementById('stage');
+    S.vq=px(Q.screen);if(S.vp){S.vp.classList.add('ph-vp')}
+    applyKnobs(S);setRate(S,2,true);setInterval(()=>{if(S.stg&&S.stg.dataset.mode!=='room'){S.stg.classList.remove('ph-on');if(S.vp)S.vp.style.transform=''}},250);
+    /* look-around: the scene eases toward the mouse (a few degrees, never drastic) */
+    S.lx=S.ly=0;S.mx=S.my=0;S.reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!S.reduce)addEventListener('pointermove',e=>{if(S.drag)return;S.mx=e.clientX/innerWidth-.5;S.my=e.clientY/innerHeight-.5},{passive:true});
     /* pointer */
     const toSt=e=>{const b=root.getBoundingClientRect();return[(e.clientX-b.left-S.ox)/S.sc,(e.clientY-b.top-S.oy)/S.sc]};
     const onDisc=p=>{const[u,v]=inv(S.pg.h,p[0],p[1]);return Math.hypot(u/1000-.5,v/1000-.5)<.5};
     const radOf=p=>{const[u,v]=inv(S.pg.h,p[0],p[1]);return Math.hypot(u/1000-.5,v/1000-.5)*2*.14};
-    root.addEventListener('pointerdown',e=>{const p=toSt(e);S.drag={p,moved:false,disc:onDisc(p),sleeve:inPoly(p,px(Q.sleeve))};root.setPointerCapture(e.pointerId)});
+    root.addEventListener('pointerdown',e=>{const p=toSt(e);
+      const ki=S.knob.findIndex(k=>{const c=k.q.reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4],[0,0]),r=Math.hypot(k.q[0][0]-k.q[2][0],k.q[0][1]-k.q[2][1])/2*1.15;return Math.hypot(p[0]-c[0],p[1]-c[1])<Math.max(r,16)});
+      const fd=Math.abs(p[0]-S.fq[0][0])<26&&p[1]>S.fq[1][1]-22&&p[1]<S.fq[0][1]+22;
+      S.drag={p,moved:false,disc:ki<0&&!fd&&onDisc(p),sleeve:ki<0&&!fd&&inPoly(p,px(Q.sleeve)),knob:ki,v0:ki>=0?S.kv[ki]:0,fader:fd,screen:ki<0&&!fd&&inPoly(p,S.vq)};root.setPointerCapture(e.pointerId)});
     root.addEventListener('pointermove',e=>{const b=root.getBoundingClientRect();S.px=((e.clientX-b.left)/b.width-.5);S.py=((e.clientY-b.top)/b.height-.5);const d=S.drag;if(!d)return;const p=toSt(e);
       if(Math.hypot(p[0]-d.p[0],p[1]-d.p[1])>10)d.moved=true;
+      if(d.knob>=0&&d.moved){const v=Math.max(0,Math.min(1,d.v0-(p[1]-d.p[1])/180));S.kv[d.knob]=v;applyKnobs(S);if(d.knob===3){ST.vol=Math.round(v*100);try{save()}catch(e){}const vi=document.getElementById('vol');if(vi)vi.value=ST.vol;try{P.yt&&P.ready&&P.yt.setVolume(ST.vol)}catch(e){}}else save2(S);return}
+      if(d.fader){const a=S.fq[0],b2=S.fq[1],dx=b2[0]-a[0],dy=b2[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);const i=Math.round(Math.max(0,Math.min(1,t))*4);if(i!==S.ri)setRate(S,i);return}
       if(d.disc&&d.moved&&P.cur){const r=radOf(p);const f=Math.min(1,Math.max(0,(.125-r)/.075));P.seek(f*(P.cur.dur||200))}});
-    const up=e=>{const d=S.drag;S.drag=null;if(!d||d.moved)return;if(d.sleeve)mode('cover');else if(d.disc)toggle();else{const p=toSt(e);if(onDisc(p))toggle()}};
+    const up=e=>{const d=S.drag;S.drag=null;if(!d||d.moved)return;if(d.knob>=0||d.fader)return;if(d.screen){toggle();return}if(d.sleeve)mode('cover');else if(d.disc)toggle();else{const p=toSt(e);if(onDisc(p))toggle()}};
     root.addEventListener('pointerup',up);root.addEventListener('pointercancel',()=>{S.drag=null});
-    size();if(P.cur)setSong(P.cur);return S}
+    S.vh=H3(S.vq,640,360).css;size();if(P.cur)setSong(P.cur);return S}
 
+  const save2=S=>localStorage.setItem('ar-room-knobs',JSON.stringify(S.kv.slice(0,3)));
+  function applyKnobs(S){S.knob.forEach((k,i)=>{k.p.style.transform='rotate('+(-135+S.kv[i]*270)+'deg)'});
+    if(S.stg)S.stg.style.setProperty('--scr',String(.25+S.kv[0]*1.1));
+    S.txt.style.opacity=String(Math.min(1,S.kv[2]*1.15))}
+  function setRate(S,i,quiet){S.ri=Math.max(0,Math.min(4,i));const a=S.fq[0],b=S.fq[1],t=S.ri/4;
+    S.fh.style.left=(a[0]+(b[0]-a[0])*t)+'px';S.fh.style.top=(a[1]+(b[1]-a[1])*t)+'px';
+    if(!quiet)try{P.yt&&P.ready&&P.yt.setPlaybackRate(S.rates[S.ri])}catch(e){}}
   function size(){const S=X;if(!S)return;const b=S.room.getBoundingClientRect();if(!b.width||!b.height)return;
     const asp=b.width/b.height,por=asp<.9;S.root.classList.toggle('por',por);
-    const x0=.03,x1=por?.71:.91,y0=0,y1=.9,rw=W*(x1-x0),rh=H*(y1-y0);
-    const sc=Math.min(b.width/rw,b.height/rh);S.sc=sc;
-    S.ox=b.width/2-sc*W*(x0+x1)/2;S.oy=b.height/2-sc*H*(y0+y1)/2;
-    S.st.style.transform=`translate(${S.ox}px,${S.oy}px) scale(${sc})`}
+    const x0=por?.03:0,x1=por?.82:1,rw=W*(x1-x0),rh=H;
+    const sc=Math.min(b.width/rw,b.height/rh);S.sc=sc;S.cx=b.width/2;S.cy=b.height/2;
+    S.ox=b.width/2-sc*W*(x0+x1)/2;S.oy=b.height/2-sc*H/2;tf(S)}
+  function tf(S){const ry=S.lx*2.2,rx=-S.ly*1.4,s=`translate(${S.cx}px,${S.cy}px) perspective(1500px) rotateY(${ry}deg) rotateX(${rx}deg) translate(${-S.cx}px,${-S.cy}px) translate(${S.ox+S.lx*-14}px,${S.oy+S.ly*-8}px) scale(${S.sc})`;
+    S.st.style.transform=s;if(S.vp){const on=S.stg&&S.stg.classList.contains('ph-on');S.vp.style.transform=on?s:'';S.vp.style.setProperty('--vh',S.vh||'none')}
+    const bg=S.root.firstChild;if(bg)bg.style.transform=`translate(${S.lx*18}px,${S.ly*10}px) scale(1.02)`}
 
   function setSong(s){const S=X;if(!S||!s)return;S.cur=s;S.lyI=-1;
     S.sleeve.i.src=art(s);S.dimg.src=disc(s);
@@ -84,7 +115,12 @@ const PHOTO=(()=>{
     /* platter */
     S.vel+=((pl?3.5:0)-S.vel)*Math.min(1,dt*(pl?1.6:.9));S.spin+=S.vel*dt;S.dimg.style.transform=`rotate(${S.spin}rad)`;
     /* lamp pulse */
-    const bpm=S.cur.bpm||100,beat=(P.pos*bpm/60)%1,pulse=pl?Math.exp(-beat*3.2):0;S.glow.style.opacity=.5+.4*pulse+.03*Math.sin(S.t*7);
-    S.st.style.setProperty('--par',`${S.px*-10}px`);S.root.style.setProperty('--px',`${S.px*14}px`)}
+    const bpm=S.cur.bpm||100,beat=(P.pos*bpm/60)%1,pulse=pl?Math.exp(-beat*3.2):0;
+    const vs=.35+.65*(S.kv[3]);
+    S.vu.forEach((m,i)=>{const tg=pl?Math.min(1,(.26+.5*pulse*(i?.9:1)+.1*Math.sin(S.t*3.1+i*1.7)**2+.05*Math.random())*vs*1.25):0;m.v+=(tg-m.v)*Math.min(1,dt*(tg>m.v?16:5));m.nd.style.transform='rotate('+(-48+m.v*96)+'deg)';
+      for(let r=0;r<12;r++){const on=m.v*13>r;S.ledc[r*2+i].classList.toggle('on',on)}});
+    S.glow.style.opacity=(.5+.4*pulse+.03*Math.sin(S.t*7))*Math.min(1.4,S.kv[1]*1.6);
+    if(!S.drag){S.lx+=(S.mx-S.lx)*Math.min(1,dt*2.6);S.ly+=(S.my-S.ly)*Math.min(1,dt*2.6)}else{S.lx*=.9;S.ly*=.9}
+    tf(S);const on=S.room.classList.contains('ph')&&S.stg&&S.stg.dataset.mode==='room';S.stg&&S.stg.classList.toggle('ph-on',!!on)}
   return{start,size,frame,setSong,get ready(){return !!X}}
 })();

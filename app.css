@@ -231,7 +231,21 @@ body.calm #calmx{display:block}body.calm:hover #calmx,body.calm #calmx:focus-vis
 
 .ph-bg{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(28px) brightness(.8);pointer-events:none}
 .ph.por .ph-stage{-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 12%,#000 88%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);mask-composite:intersect}
-.ph.por .ph-txt{left:400px;width:1000px}
-.ph.por .ph-txt p{font-size:70px}.ph.por .ph-txt p:nth-child(2){font-size:96px}
 
 .ph .ph-stage{-webkit-mask-image:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);mask-composite:intersect}
+
+/* v3.7 amp, screen, look-around */
+.ph-vu,.ph-led,.ph-knob{transform-origin:0 0;pointer-events:none}
+.ph-vu svg{display:block;filter:saturate(.95) brightness(.92)}.ph-vu .nd{transition:none}
+.ph-led{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(12,1fr);gap:10px 14px;padding:10px 16px;box-sizing:border-box;background:#060606;flex-direction:column-reverse}
+.ph-led i{background:#13200f;border-radius:2px;display:block;grid-row:auto}
+.ph-led i.l.on{background:#6dff6d;box-shadow:0 0 12px #6dff6dc0}.ph-led i.a.on{background:#ffc04a;box-shadow:0 0 12px #ffc04ac0}.ph-led i.r.on{background:#ff4a3a;box-shadow:0 0 14px #ff4a3ac0}
+.ph-knob b{position:absolute;left:46px;top:8px;width:8px;height:42px;border-radius:4px;background:#f6dca2;transform-origin:4px 42px;box-shadow:0 0 4px #000a}
+.ph-knob.big b{background:#1a1a1a;box-shadow:none}
+.ph-fader{width:26px;height:12px;margin:-6px 0 0 -13px;background:linear-gradient(#f1f1f3,#8e8e94);border:1px solid #222;border-radius:2px;box-shadow:0 2px 3px #0008;pointer-events:none}
+.ph-txt p{font-size:.72em}.ph-txt p:nth-child(2){font-size:1em}
+#stage.ph-on .pane[data-pane=video]{display:block;pointer-events:none;z-index:3;transform-origin:0 0}
+#stage.ph-on #yt{position:absolute!important;left:0;top:0;width:640px!important;height:360px!important;max-width:none;transform-origin:0 0;transform:var(--vh,none);filter:brightness(var(--scr,1)) contrast(1.05) saturate(1.05);border:0;pointer-events:none}
+#stage.ph-on #noyt{display:none}
+.ph-bg{will-change:transform}
+.ph.por .ph-txt{display:none}
