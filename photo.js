@@ -74,7 +74,7 @@ if(S.vp){S.vp.classList.add('ph-vp')}
       S.drag={p,moved:false,disc:ki<0&&!fd&&onDisc(p),sleeve:ki<0&&!fd&&inPoly(p,px(Q.sleeve)),knob:ki,v0:ki>=0?S.kv[ki]:0,fader:fd,screen:ki<0&&!fd&&inPoly(p,S.vq)};root.setPointerCapture(e.pointerId)});
     root.addEventListener('pointermove',e=>{const b=root.getBoundingClientRect();S.px=((e.clientX-b.left)/b.width-.5);S.py=((e.clientY-b.top)/b.height-.5);const d=S.drag;if(!d)return;const p=toSt(e);
       if(Math.hypot(p[0]-d.p[0],p[1]-d.p[1])>10)d.moved=true;
-      if(d.knob>=0&&d.moved){const v=Math.max(0,Math.min(1,d.v0-(p[1]-d.p[1])/180));S.kv[d.knob]=v;applyKnobs(S);if(d.knob===3){ST.vol=Math.round(v*100);try{save()}catch(e){}const vi=document.getElementById('vol');if(vi)vi.value=ST.vol;try{P.yt&&P.ready&&P.yt.setVolume(ST.vol)}catch(e){}}else save2(S);return}
+      if(d.knob>=0&&d.moved){const v=Math.max(0,Math.min(1,d.v0-(p[1]-d.p[1])/320));S.kv[d.knob]=v;applyKnobs(S);if(d.knob===3){ST.vol=Math.round(v*100);try{save()}catch(e){}const vi=document.getElementById('vol');if(vi)vi.value=ST.vol;try{P.yt&&P.ready&&P.yt.setVolume(ST.vol)}catch(e){}}else save2(S);return}
       if(d.fader){const a=S.fq[0],b2=S.fq[1],dx=b2[0]-a[0],dy=b2[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);const i=Math.round(Math.max(0,Math.min(1,t))*4);if(i!==S.ri)setRate(S,i);return}
       if(d.disc&&d.moved&&P.cur){const r=radOf(p);const f=Math.min(1,Math.max(0,(.125-r)/.075));P.seek(f*(P.cur.dur||200))}});
     const up=e=>{const d=S.drag;S.drag=null;if(!d||d.moved)return;if(d.knob>=0||d.fader)return;if(d.screen){toggle();return}if(d.sleeve)mode('cover');else if(d.disc)toggle();else{const p=toSt(e);if(onDisc(p))toggle()}};
@@ -93,7 +93,7 @@ if(S.vp){S.vp.classList.add('ph-vp')}
     const x0=por?.03:0,x1=por?.82:1,rw=W*(x1-x0),rh=H;
     const sc=Math.min(b.width/rw,b.height/rh);S.sc=sc;S.cx=b.width/2;S.cy=b.height/2;
     S.ox=b.width/2-sc*W*(x0+x1)/2;S.oy=b.height/2-sc*H/2;tf(S)}
-  function tf(S){const ry=S.lx*2.2,rx=-S.ly*1.4,s=`translate(${S.cx}px,${S.cy}px) perspective(1500px) rotateY(${ry}deg) rotateX(${rx}deg) translate(${-S.cx}px,${-S.cy}px) translate(${S.ox+S.lx*-14}px,${S.oy+S.ly*-8}px) scale(${S.sc})`;
+  function tf(S){const ry=S.lx*6,rx=-S.ly*4,s=`translate(${S.cx}px,${S.cy}px) perspective(1500px) rotateY(${ry}deg) rotateX(${rx}deg) translate(${-S.cx}px,${-S.cy}px) translate(${S.ox+S.lx*-30}px,${S.oy+S.ly*-18}px) scale(${S.sc})`;
     S.st.style.transform=s;if(S.vp){const on=S.stg&&S.stg.classList.contains('ph-on');S.vp.style.transform=on?s:'';S.vp.style.setProperty('--vh',S.vh||'none')}
     const bg=S.root.firstChild;if(bg)bg.style.transform=`translate(${S.lx*18}px,${S.ly*10}px) scale(1.02)`}
 
