@@ -48,7 +48,7 @@ const ROOM=(()=>{
       const on=!!R.reel;$('#room').classList.toggle('rl',on&&!R.photo);$('#room').classList.toggle('ph',on&&!!R.photo);$('#room').classList.remove('gl');
       if(on&&!R.on){R.on=true;fit();requestAnimationFrame(t=>{R.last=t;loop(t)})}else if(!on)R.on=false;if(on)fit();return}
     $('#room').classList.remove('rl','ph');if(R.stage)$('#room').classList.add('gl');
-    if(w&&!R.stage&&!R.flat){start();return}
+    if(w&&!R.stage&&!R.flat){R.on=false;start();return}
     const on=w&&!!R.stage&&!R.flat;if(on)R.stage.mode=MAP[$('#stage').dataset.mode];if(on&&!R.on){R.on=true;fit();requestAnimationFrame(t=>{R.last=t;loop(t)})}else if(!on)R.on=false;if(on)fit()}
   function song(s){if(R.reel)try{(R.photo?PHOTO:REEL).setSong(s)}catch(e){console.warn(e)}
     if(R.stage)try{R.stage.setSong(s,!R.on)}catch(e){console.warn(e)}}
