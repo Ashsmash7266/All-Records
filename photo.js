@@ -69,19 +69,39 @@ if(S.vp){S.vp.classList.add('ph-vp')}
     const toSt=e=>{const b=root.getBoundingClientRect();return[(e.clientX-b.left-S.ox)/S.sc,(e.clientY-b.top-S.oy)/S.sc]};
     const onDisc=p=>{const[u,v]=inv(S.pg.h,p[0],p[1]);return Math.hypot(u/1000-.5,v/1000-.5)<.5};
     const radOf=p=>{const[u,v]=inv(S.pg.h,p[0],p[1]);return Math.hypot(u/1000-.5,v/1000-.5)*2*.14};
-    root.addEventListener('pointerdown',e=>{const p=toSt(e);
+    root.addEventListener('dragstart',e=>e.preventDefault());root.style.touchAction='none';root.style.userSelect='none';
+    root.addEventListener('pointerdown',e=>{e.preventDefault();const p=toSt(e);
       const ki=S.knob.findIndex(k=>{const c=k.q.reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4],[0,0]),r=Math.hypot(k.q[0][0]-k.q[2][0],k.q[0][1]-k.q[2][1])/2*1.15;return Math.hypot(p[0]-c[0],p[1]-c[1])<Math.max(r,16)});
       const fd=Math.abs(p[0]-S.fq[0][0])<26&&p[1]>S.fq[1][1]-22&&p[1]<S.fq[0][1]+22;
-      S.drag={p,moved:false,disc:ki<0&&!fd&&onDisc(p),sleeve:ki<0&&!fd&&inPoly(p,px(Q.sleeve)),knob:ki,v0:ki>=0?S.kv[ki]:0,fader:fd,screen:ki<0&&!fd&&inPoly(p,S.vq)};root.setPointerCapture(e.pointerId)});
+      const ar=ki<0&&!fd&&nearArm(S,p);
+      S.drag={p,moved:false,arm:ar,disc:ki<0&&!fd&&!ar&&onDisc(p),a:ang(S,p),sleeve:ki<0&&!fd&&inPoly(p,px(Q.sleeve)),knob:ki,v0:ki>=0?S.kv[ki]:0,fader:fd,screen:ki<0&&!fd&&inPoly(p,S.vq)};root.setPointerCapture(e.pointerId)});
     root.addEventListener('pointermove',e=>{const b=root.getBoundingClientRect();S.px=((e.clientX-b.left)/b.width-.5);S.py=((e.clientY-b.top)/b.height-.5);const d=S.drag;if(!d)return;const p=toSt(e);
       if(Math.hypot(p[0]-d.p[0],p[1]-d.p[1])>10)d.moved=true;
       if(d.knob>=0&&d.moved){const v=Math.max(0,Math.min(1,d.v0-(p[1]-d.p[1])/450));S.kv[d.knob]=v;applyKnobs(S);if(d.knob===3){ST.vol=Math.round(v*100);try{save()}catch(e){}const vi=document.getElementById('vol');if(vi)vi.value=ST.vol;try{P.yt&&P.ready&&P.yt.setVolume(ST.vol)}catch(e){}}else save2(S);return}
       if(d.fader){const a=S.fq[0],b2=S.fq[1],dx=b2[0]-a[0],dy=b2[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);const i=Math.round(Math.max(0,Math.min(1,t))*4);if(i!==S.ri)setRate(S,i);return}
-      if(d.disc&&d.moved&&P.cur){const r=radOf(p);const f=Math.min(1,Math.max(0,(.125-r)/.075));P.seek(f*(P.cur.dur||200))}});
-    const up=e=>{const d=S.drag;S.drag=null;if(!d||d.moved)return;if(d.knob>=0||d.fader)return;if(d.screen){toggle();return}if(d.sleeve)mode('cover');else if(d.disc)toggle();else{const p=toSt(e);if(onDisc(p))toggle()}};
+      if(d.arm&&d.moved&&P.cur){const r=radOf(p),dur=P.cur.dur||200,f=Math.min(1,Math.max(0,(.125-r)/.075));
+        if(r>.135)hint(S,'Let go to pause');else{hint(S,fmt2(f*dur));seekT(S,f*dur)}return}
+      if(d.disc&&d.moved&&P.cur){const a=ang(S,p);let dd=a-d.a;if(dd>Math.PI)dd-=2*Math.PI;if(dd<-Math.PI)dd+=2*Math.PI;d.a=a;
+        S.scratching=true;S.spin+=dd;S.vel=0;const now=performance.now();S.flick=dd/Math.max(.008,(now-(S.lastT||now))/1000)*.35;S.lastT=now;
+        S.sc0=(S.sc0==null?P.pos:S.sc0)+dd/(2*Math.PI)*7.2;const dur=P.cur.dur||200;S.sc0=Math.max(0,Math.min(dur-1,S.sc0));hint(S,fmt2(S.sc0));seekT(S,S.sc0)}});
+    root.addEventListener('pointerleave',()=>{if(!S.drag)root.style.cursor=''});
+    root.addEventListener('pointermove',e=>{if(S.drag){root.style.cursor='grabbing';return}const p=toSt(e);
+      const ki=S.knob.some(k=>{const c=k.q.reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4],[0,0]),r=Math.hypot(k.q[0][0]-k.q[2][0],k.q[0][1]-k.q[2][1])/2*1.15;return Math.hypot(p[0]-c[0],p[1]-c[1])<Math.max(r,16)});
+      const fd=Math.abs(p[0]-S.fq[0][0])<26&&p[1]>S.fq[1][1]-22&&p[1]<S.fq[0][1]+22;
+      root.style.cursor=ki||fd?'ns-resize':nearArm(S,p)?'grab':onDisc(p)?'grab':(inPoly(p,px(Q.sleeve))||inPoly(p,S.vq))?'pointer':''});
+    const up=e=>{const d=S.drag;S.drag=null;S.scratching=false;if(S.hint)S.hint.hidden=true;root.style.cursor='';
+      if(d&&d.moved&&d.arm&&P.cur&&P.playing){const r=radOf(toSt(e));if(r>.135||r<.025)toggle()}
+      if(d&&d.moved&&d.disc){S.vel=Math.max(-8,Math.min(8,S.flick||0))}
+      if(!d||d.moved)return;if(d.knob>=0||d.fader)return;if(d.screen){toggle();return}if(d.sleeve)mode('cover');else if(d.disc)toggle();else{const p=toSt(e);if(onDisc(p))toggle()}};
     root.addEventListener('pointerup',up);root.addEventListener('pointercancel',()=>{S.drag=null});
+    S.tips={};for(const k in (meta.tips||{})){const v=meta.tips[k];S.tips[k]=[v.tip[0]*W,v.tip[1]*H]}S.pivot=meta.tips&&meta.tips.s0?[meta.tips.s0.pivot[0]*W,meta.tips.s0.pivot[1]*H]:null;S.curTip=S.tips.s0||null;window.__PS=S;S.hint=document.getElementById('hint');
     S.vh=H3(S.vq,640,360).css;size();if(P.cur)setSong(P.cur);return S}
 
+  const fmt2=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  function hint(S,txt){if(S.hint){S.hint.textContent=txt;S.hint.hidden=false}}
+  function seekT(S,t){const n=performance.now();if(n-(S.lastSeek||0)<70)return;S.lastSeek=n;try{seek(t)}catch(e){}}
+  function ang(S,p){const[u,v]=inv(S.pg.h,p[0],p[1]);return Math.atan2(v/1000-.5,u/1000-.5)}
+  function nearArm(S,p){const a=S.pivot,b=S.curTip;if(!a||!b)return false;const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(.15,Math.min(1.08,t));return Math.hypot(a[0]+dx*t-p[0],a[1]+dy*t-p[1])<34}
   const save2=S=>localStorage.setItem('ar-room-knobs',JSON.stringify(S.kv.slice(0,3)));
   function applyKnobs(S){S.knob.forEach((k,i)=>{k.p.style.transform='rotate('+(-135+S.kv[i]*270)+'deg)'});
     if(S.stg)S.stg.style.setProperty('--scr',String(.25+S.kv[0]*1.1));
@@ -105,7 +125,7 @@ if(S.vp){S.vp.classList.add('ph-vp')}
   function wall(S){const s=P.cur;if(!s)return;const L=lines(s),i=Math.floor(P.pos/6)%L.length;if(i===S.lyI&&S.lyKey===s.id)return;S.lyI=i;S.lyKey=s.id;
     const p=S.txt.children,prev=L[(i+L.length-1)%L.length];p[0].textContent=prev===L[i]?'':prev;p[1].textContent=L[i];p[2].textContent=L[(i+1)%L.length]}
 
-  function showArm(S,a,b,mix){ /* a,b frame names; mix 0..1 weight of b */
+  function showArm(S,a,b,mix){const ta=S.tips[a],tb=S.tips[b||a];if(ta&&tb)S.curTip=[ta[0]+(tb[0]-ta[0])*mix,ta[1]+(tb[1]-ta[1])*mix]; /* a,b frame names; mix 0..1 weight of b */
     if(!S.arms[a])a='s0';if(!S.arms[b])b=a;const[e0,e1]=S.armEls;if(e0.dataset.n!==a){e0.src=S.arms[a];e0.dataset.n=a}if(e1.dataset.n!==b){e1.src=S.arms[b];e1.dataset.n=b}
     e0.style.opacity=mix>.99?0:1;e1.style.opacity=mix}
   function frame(dt){const S=X;if(!S||!S.cur)return;const pl=P.playing;S.t+=dt;wall(S);
@@ -115,7 +135,7 @@ if(S.vp){S.vp.classList.add('ph-vp')}
     if(ph<=7){const i=Math.floor(ph),j=Math.min(7,i+1);showArm(S,'s'+i,'s'+j,ph-i)}
     else{const mix=ph-7;const pf='p'+(mix>.5?p0:p0);showArm(S,'s7','p'+(pi-p0>.5?p1:p0),mix)}
     /* platter */
-    S.vel+=((pl?3.5:0)-S.vel)*Math.min(1,dt*(pl?1.6:.9));S.spin+=S.vel*dt;S.dimg.style.transform=`rotate(${S.spin}rad)`;
+    if(!S.scratching){S.sc0=null;S.vel+=((pl?3.5:0)-S.vel)*Math.min(1,dt*(pl?1.6:.9));S.spin+=S.vel*dt}S.dimg.style.transform=`rotate(${S.spin}rad)`;
     /* lamp pulse */
     const bpm=S.cur.bpm||100,beat=(P.pos*bpm/60)%1,pulse=pl?Math.exp(-beat*3.2):0;
     const vs=.35+.65*(S.kv[3]);

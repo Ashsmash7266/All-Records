@@ -210,7 +210,7 @@ body.calm #calmx{display:block}body.calm:hover #calmx,body.calm #calmx:focus-vis
 
 /* ---- v3.5 photoreal Room (photo.js): a Blender render with the live parts laid on top ---- */
 #room.ph>canvas,#room.ph>.wall,#room.ph>.glow,#room.ph>.frame,#room.ph>.desk,#room.ph>.lamp,#room.ph>.stand,#room.ph>.tt,#room.ph .words,#room.ph .vig:not(.ph-vig){display:none!important}
-.ph{position:absolute;inset:0;overflow:hidden;background:#0c0807;touch-action:none;cursor:pointer;user-select:none}
+#room{cursor:pointer}.ph{position:absolute;inset:0;overflow:hidden;background:#0c0807;touch-action:none;cursor:inherit;user-select:none}
 .ph-stage{position:absolute;left:0;top:0;width:1800px;height:900px;transform-origin:0 0}
 .ph-stage>*{position:absolute;left:0;top:0}
 .ph-plate,.ph-hl{width:1800px;height:900px;display:block}
