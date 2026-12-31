@@ -1,4 +1,4 @@
-/* All Records v3 (29 Dec 2026). Private to Ash: covers and videos belong to their owners.
+/* All Records v4 (31 Dec 2026; built on v3, 29 Dec 2026). Private to Ash: covers and videos belong to their owners.
    catalogue.json = songs + sets, art/<id>.webp = covers. YouTube plays the sound (needs the page to be opened from localhost or https). */
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
